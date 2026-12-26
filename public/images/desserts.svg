@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Indian Desserts Gulab Jamun">
+  <defs>
+    <radialGradient id="dbg" cx="50%" cy="50%" r="70%">
+      <stop offset="0%" stop-color="#451a03"/>
+      <stop offset="100%" stop-color="#1c0a02"/>
+    </radialGradient>
+    <radialGradient id="brass" cx="45%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#a16207"/>
+    </radialGradient>
+    <radialGradient id="syrup" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#78350f"/>
+    </radialGradient>
+    <radialGradient id="jamun" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#b45309"/>
+      <stop offset="55%" stop-color="#7c2d12"/>
+      <stop offset="100%" stop-color="#451a03"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#dbg)"/>
+  <circle cx="400" cy="258" r="185" fill="#000" opacity="0.35"/>
+  <circle cx="400" cy="250" r="175" fill="url(#brass)"/>
+  <circle cx="400" cy="250" r="145" fill="url(#syrup)"/>
+  <circle cx="345" cy="220" r="46" fill="url(#jamun)"/>
+  <circle cx="450" cy="215" r="48" fill="url(#jamun)"/>
+  <circle cx="398" cy="295" r="48" fill="url(#jamun)"/>
+  <ellipse cx="332" cy="204" rx="12" ry="7" fill="#fde68a" opacity="0.45" transform="rotate(-30 332 204)"/>
+  <ellipse cx="436" cy="198" rx="13" ry="7" fill="#fde68a" opacity="0.45" transform="rotate(-30 436 198)"/>
+  <ellipse cx="384" cy="278" rx="13" ry="7" fill="#fde68a" opacity="0.45" transform="rotate(-30 384 278)"/>
+  <ellipse cx="350" cy="216" rx="8" ry="4" fill="#84cc16"/>
+  <ellipse cx="455" cy="212" rx="9" ry="4" fill="#65a30d" transform="rotate(20 455 212)"/>
+  <ellipse cx="402" cy="290" rx="8" ry="4" fill="#84cc16" transform="rotate(-25 402 290)"/>
+  <path d="M335 225 Q348 232 355 222" stroke="#ef4444" stroke-width="2.5" fill="none"/>
+  <path d="M442 220 Q456 226 462 218" stroke="#ef4444" stroke-width="2.5" fill="none"/>
+</svg>

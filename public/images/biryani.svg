@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Hyderabadi Dum Biryani">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="70%">
+      <stop offset="0%" stop-color="#3a2114"/>
+      <stop offset="100%" stop-color="#1b0e08"/>
+    </radialGradient>
+    <radialGradient id="pot" cx="45%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#c96b36"/>
+      <stop offset="100%" stop-color="#7c3615"/>
+    </radialGradient>
+    <radialGradient id="rice" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="65%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="400" cy="255" r="185" fill="#000" opacity="0.35"/>
+  <circle cx="400" cy="250" r="175" fill="url(#pot)" stroke="#e69d66" stroke-width="8"/>
+  <circle cx="400" cy="250" r="145" fill="url(#rice)"/>
+  <ellipse cx="350" cy="210" rx="22" ry="9" transform="rotate(-25 350 210)" fill="#fffbeb"/>
+  <ellipse cx="430" cy="195" rx="24" ry="8" transform="rotate(18 430 195)" fill="#fef3c7"/>
+  <ellipse cx="465" cy="260" rx="20" ry="8" transform="rotate(42 465 260)" fill="#fffbeb"/>
+  <ellipse cx="345" cy="285" rx="23" ry="8" transform="rotate(-35 345 285)" fill="#fef3c7"/>
+  <ellipse cx="410" cy="305" rx="22" ry="8" transform="rotate(12 410 305)" fill="#fffbeb"/>
+  <circle cx="385" cy="240" r="24" fill="#92400e" opacity="0.7"/>
+  <circle cx="430" cy="255" r="18" fill="#78350f" opacity="0.75"/>
+  <circle cx="365" cy="265" r="16" fill="#dc2626" opacity="0.8"/>
+  <ellipse cx="400" cy="225" rx="18" ry="8" fill="#16a34a" transform="rotate(-15 400 225)"/>
+  <ellipse cx="422" cy="238" rx="15" ry="7" fill="#15803d" transform="rotate(28 422 238)"/>
+  <circle cx="655" cy="150" r="65" fill="#f8fafc" stroke="#cbd5e1" stroke-width="5"/>
+  <circle cx="655" cy="150" r="52" fill="#e2e8f0"/>
+  <circle cx="655" cy="150" r="36" fill="#ffffff"/>
+  <circle cx="645" cy="145" r="5" fill="#16a34a"/>
+  <circle cx="668" cy="158" r="4" fill="#dc2626"/>
+</svg>
