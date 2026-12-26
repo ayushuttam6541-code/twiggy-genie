@@ -166,14 +166,32 @@ export function TokenGate({
             >
               {loading ? "Logging in..." : "Log In →"}
             </button>
+            <p className="text-xs text-gray-500 text-center pt-1">
+              New here? Switch to{" "}
+              <button
+                type="button"
+                onClick={() => setMode("signup")}
+                className="text-orange-600 font-bold hover:underline"
+              >
+                Sign Up
+              </button>{" "}
+              or{" "}
+              <button
+                type="button"
+                onClick={() => setMode("eval")}
+                className="text-orange-600 font-bold hover:underline"
+              >
+                Quick Eval Token
+              </button>
+            </p>
           </form>
         )}
 
         {mode === "signup" && (
           <form
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
-              void onSignup({
+              await onSignup({
                 name,
                 email,
                 password,

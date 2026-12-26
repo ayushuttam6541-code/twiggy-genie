@@ -14,6 +14,8 @@ import {
   CheckCircle2,
   AlertCircle,
   Sparkles,
+  SlidersHorizontal,
+  MapPin,
 } from "lucide-react";
 import { getCuisineImage, getDishImage } from "@/lib/food-images";
 import {
@@ -28,6 +30,7 @@ import {
 import { CatalogSkeleton, MenuSkeleton } from "@/components/Skeletons";
 import { TokenGate } from "@/components/TokenGate";
 import { Header } from "@/components/Header";
+import { MobileMenuDrawer } from "@/components/MobileMenuDrawer";
 import { AddressModal } from "@/components/AddressModal";
 import { CartDrawer } from "@/components/CartDrawer";
 import { OrderTrackingModal } from "@/components/OrderTrackingModal";
@@ -114,6 +117,7 @@ export default function Home() {
 
   const [showCart, setShowCart] = useState(false);
   const [showChat, setShowChat] = useState(false);
+  const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [preview, setPreview] = useState<OrderPreview | null>(null);
   const [highValueRequired, setHighValueRequired] = useState(false);
   const [orderResult, setOrderResult] = useState("");
@@ -136,6 +140,9 @@ export default function Home() {
         },
       });
       const data = await response.json();
+      if (response.status === 401) {
+        saveToken("");
+      }
       if (!response.ok) {
         const err = new Error(
           data.error || data.message || "Request failed"
@@ -278,6 +285,13 @@ export default function Home() {
           catalogRes.json(),
           cartRes.json(),
         ]);
+
+        if (catalogRes.status === 401 || cartRes.status === 401) {
+          saveToken("");
+          throw new Error(
+            "Your saved session token expired or is invalid. Please log in or generate a new token."
+          );
+        }
 
         if (!catalogRes.ok) {
           throw new Error(catalogData.error || "Unable to load catalog");
@@ -705,6 +719,7 @@ export default function Home() {
       <Header
         userProfile={userProfile}
         cartCount={cartCount}
+        onOpenMobileMenu={() => setShowMobileMenu(true)}
         onResetSelection={() => {
           setSelected(null);
           setMenuDishes([]);
@@ -732,23 +747,61 @@ export default function Home() {
         }}
       />
 
-      <section className="max-w-7xl mx-auto w-full px-4 sm:px-6 pt-8 pb-6">
-        <div className="bg-gradient-to-r from-orange-500 via-orange-500 to-amber-400 rounded-3xl p-7 md:p-10 text-white shadow-sm">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      <MobileMenuDrawer
+        open={showMobileMenu}
+        userProfile={userProfile}
+        cities={cities}
+        cityFilter={cityFilter}
+        respectPrefs={respectPrefs}
+        viewMode={viewMode}
+        dishTotal={dishTotal}
+        restaurantCount={restaurants.length}
+        totalRestaurants={stats?.totalRestaurants ?? 120}
+        onClose={() => setShowMobileMenu(false)}
+        onSelectCity={(city) => {
+          setCityFilter(city);
+          setDishPage(1);
+        }}
+        onToggleRespectPrefs={(value) => {
+          setRespectPrefs(value);
+          setDishPage(1);
+        }}
+        onChangeViewMode={setViewMode}
+        onOpenAddress={() => {
+          setAddressInput(userProfile?.address || "");
+          setShowAddressModal(true);
+        }}
+        onOpenTrack={() => {
+          setTrackingError("");
+          setShowTrackModal(true);
+          void loadOrderHistory();
+        }}
+        onOpenChat={() => setShowChat(true)}
+        onLogout={() => {
+          saveToken("");
+          setUserProfile(null);
+          setRestaurants([]);
+          setDishes([]);
+          setCart([]);
+        }}
+      />
+
+      <section className="max-w-7xl mx-auto w-full px-3.5 sm:px-6 pt-4 sm:pt-8 pb-4 sm:pb-6">
+        <div className="bg-gradient-to-r from-orange-500 via-orange-500 to-amber-400 rounded-2xl sm:rounded-3xl p-5 sm:p-7 md:p-10 text-white shadow-sm">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-6">
             <div className="max-w-2xl">
-              <span className="bg-white/20 rounded-full px-3 py-1 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5">
-                <Sparkles size={14} />
+              <span className="bg-white/20 rounded-full px-3 py-1 text-[11px] sm:text-sm font-semibold inline-flex items-center gap-1.5">
+                <Sparkles size={13} />
                 {stats
-                  ? `${stats.totalRestaurants} restaurants · ${stats.totalDishes.toLocaleString()} dishes across ${stats.cities.length} cities`
+                  ? `${stats.totalRestaurants} restaurants · ${stats.totalDishes.toLocaleString()} dishes`
                   : "Food, made personal"}
               </span>
-              <h1 className="text-3xl sm:text-5xl font-black mt-4 leading-tight tracking-tight">
+              <h1 className="text-2xl sm:text-5xl font-black mt-3 sm:mt-4 leading-tight tracking-tight">
                 What are you craving today?
               </h1>
-              <p className="mt-2 text-white/90 text-sm sm:text-base">
-                Order safely around your diet ({userProfile?.diet || "..."}),
-                allergens, and ₹{userProfile?.budget ?? "..."} budget — or ask
-                Genie AI in Hinglish or English.
+              <p className="mt-1.5 sm:mt-2 text-white/90 text-xs sm:text-base">
+                Safe ordering for {userProfile?.diet || "your"} diet · Budget ₹
+                {userProfile?.budget ?? "..."}
               </p>
               <form
                 onSubmit={(e) => {
@@ -756,7 +809,7 @@ export default function Home() {
                   setDebouncedSearch(search.trim());
                   setDishPage(1);
                 }}
-                className="mt-6 bg-white rounded-2xl flex items-center px-4 py-3 max-w-xl shadow-sm"
+                className="mt-4 sm:mt-6 bg-white rounded-xl sm:rounded-2xl flex items-center px-3.5 sm:px-4 py-2.5 sm:py-3 max-w-xl shadow-sm"
               >
                 <Search className="text-gray-400 shrink-0" size={18} />
                 <input
@@ -765,8 +818,8 @@ export default function Home() {
                     setSearch(e.target.value);
                     setDishPage(1);
                   }}
-                  placeholder="Search by dish ID (D0001), restaurant ID (R001), name, or cuisine..."
-                  className="w-full ml-3 outline-none text-gray-800 text-sm"
+                  placeholder="Search dish, ID (D0001), restaurant, or cuisine..."
+                  className="w-full ml-2.5 sm:ml-3 outline-none text-gray-800 text-xs sm:text-sm"
                 />
                 {search && (
                   <button
@@ -786,7 +839,7 @@ export default function Home() {
 
             <button
               onClick={() => setShowChat(true)}
-              className="self-start lg:self-end bg-white text-orange-600 hover:bg-orange-50 px-5 py-3.5 rounded-2xl font-black text-sm shadow-md flex items-center gap-2 transition shrink-0"
+              className="hidden lg:flex self-end bg-white text-orange-600 hover:bg-orange-50 px-5 py-3.5 rounded-2xl font-black text-sm shadow-md items-center gap-2 transition shrink-0"
             >
               <Sparkles size={18} />
               Ask Genie AI to Order
@@ -795,79 +848,40 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="max-w-7xl mx-auto w-full px-4 sm:px-6 pb-12 flex-1">
+      <section className="max-w-7xl mx-auto w-full px-3.5 sm:px-6 pb-12 flex-1">
         {!selected && (
-          <div className="space-y-3 mb-6">
-            <div className="flex flex-wrap gap-2 items-center justify-between">
-              <div className="flex flex-wrap gap-2 items-center">
+          <div className="mb-5 sm:mb-6">
+            {/* Compact mobile bar: essentials upfront, full filters in left ☰ drawer */}
+            <div className="md:hidden space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  onClick={() => setShowMobileMenu(true)}
+                  className="flex items-center gap-2 bg-white border border-orange-200 rounded-full px-3.5 py-1.5 text-xs font-semibold text-gray-800 shadow-2xs min-w-0"
+                >
+                  <SlidersHorizontal
+                    size={14}
+                    className="text-orange-600 shrink-0"
+                  />
+                  <span className="truncate">
+                    {cityFilter === "all" ? "All Cities" : cityFilter}
+                    {respectPrefs ? " · Safe Only" : ""}
+                  </span>
+                </button>
+
                 <button
                   onClick={() => {
-                    setCityFilter("all");
-                    setDishPage(1);
+                    setAddressInput(userProfile?.address || "");
+                    setShowAddressModal(true);
                   }}
-                  className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition ${
-                    cityFilter === "all"
-                      ? "bg-gray-900 text-white border-gray-900"
-                      : "bg-white hover:bg-gray-50"
-                  }`}
+                  className="flex items-center gap-1.5 bg-orange-50 border border-orange-200 rounded-full px-3 py-1.5 text-xs font-semibold text-orange-700 max-w-[48%] shrink-0"
                 >
-                  All Cities ({stats?.totalRestaurants ?? 120} Restaurants)
+                  <MapPin size={13} className="shrink-0" />
+                  <span className="truncate">
+                    {userProfile?.address ? userProfile.city : "+ Address"}
+                  </span>
                 </button>
-                {userProfile && (
-                  <button
-                    onClick={() => {
-                      setCityFilter(userProfile.city);
-                      setDishPage(1);
-                    }}
-                    className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition ${
-                      cityFilter.toLowerCase() ===
-                      userProfile.city.toLowerCase()
-                        ? "bg-orange-600 text-white border-orange-600"
-                        : "bg-white hover:bg-orange-50"
-                    }`}
-                  >
-                    My City ({userProfile.city})
-                  </button>
-                )}
-                {cities
-                  .filter(
-                    (c) =>
-                      !userProfile ||
-                      c.toLowerCase() !== userProfile.city.toLowerCase()
-                  )
-                  .map((c) => (
-                    <button
-                      key={c}
-                      onClick={() => {
-                        setCityFilter(c);
-                        setDishPage(1);
-                      }}
-                      className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition ${
-                        cityFilter.toLowerCase() === c.toLowerCase()
-                          ? "bg-orange-500 text-white border-orange-500"
-                          : "bg-white hover:bg-gray-50"
-                      }`}
-                    >
-                      {c}
-                    </button>
-                  ))}
               </div>
 
-              <label className="flex items-center gap-2 text-xs sm:text-sm font-medium bg-white px-3.5 py-1.5 rounded-full border cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={respectPrefs}
-                  onChange={(e) => {
-                    setRespectPrefs(e.target.checked);
-                    setDishPage(1);
-                  }}
-                  className="accent-orange-500"
-                />
-                Match my diet &amp; budget
-              </label>
-            </div>
-
-            <div className="flex flex-wrap gap-2 items-center justify-between">
               <div className="flex gap-2 overflow-x-auto pb-1">
                 {categories.map((c) => (
                   <button
@@ -876,37 +890,130 @@ export default function Home() {
                       setCategory(c);
                       setDishPage(1);
                     }}
-                    className={`whitespace-nowrap px-4 py-1.5 rounded-full border text-xs sm:text-sm font-semibold transition ${
+                    className={`whitespace-nowrap px-3.5 py-1.5 rounded-full border text-xs font-semibold transition ${
                       category === c
                         ? "bg-orange-500 text-white border-orange-500"
-                        : "bg-white hover:bg-gray-50"
+                        : "bg-white text-gray-700"
                     }`}
                   >
                     {c}
                   </button>
                 ))}
               </div>
+            </div>
 
-              <div className="flex gap-1 bg-white p-1 rounded-full border text-xs font-bold">
-                {(
-                  [
-                    ["all", "All"],
-                    ["dishes", `Products (${dishTotal})`],
-                    ["restaurants", `Restaurants (${restaurants.length})`],
-                  ] as const
-                ).map(([mode, label]) => (
+            {/* Desktop rich filter bar */}
+            <div className="hidden md:block space-y-3">
+              <div className="flex flex-wrap gap-2 items-center justify-between">
+                <div className="flex flex-wrap gap-2 items-center">
                   <button
-                    key={mode}
-                    onClick={() => setViewMode(mode)}
-                    className={`px-3.5 py-1.5 rounded-full transition ${
-                      viewMode === mode
-                        ? "bg-orange-500 text-white"
-                        : "text-gray-600 hover:bg-gray-100"
+                    onClick={() => {
+                      setCityFilter("all");
+                      setDishPage(1);
+                    }}
+                    className={`px-4 py-1.5 rounded-full text-sm font-semibold border transition ${
+                      cityFilter === "all"
+                        ? "bg-gray-900 text-white border-gray-900"
+                        : "bg-white hover:bg-gray-50"
                     }`}
                   >
-                    {label}
+                    All Cities ({stats?.totalRestaurants ?? 120} Restaurants)
                   </button>
-                ))}
+                  {userProfile && (
+                    <button
+                      onClick={() => {
+                        setCityFilter(userProfile.city);
+                        setDishPage(1);
+                      }}
+                      className={`px-4 py-1.5 rounded-full text-sm font-semibold border transition ${
+                        cityFilter.toLowerCase() ===
+                        userProfile.city.toLowerCase()
+                          ? "bg-orange-600 text-white border-orange-600"
+                          : "bg-white hover:bg-orange-50"
+                      }`}
+                    >
+                      My City ({userProfile.city})
+                    </button>
+                  )}
+                  {cities
+                    .filter(
+                      (c) =>
+                        !userProfile ||
+                        c.toLowerCase() !== userProfile.city.toLowerCase()
+                    )
+                    .map((c) => (
+                      <button
+                        key={c}
+                        onClick={() => {
+                          setCityFilter(c);
+                          setDishPage(1);
+                        }}
+                        className={`px-3.5 py-1.5 rounded-full text-sm font-medium border transition ${
+                          cityFilter.toLowerCase() === c.toLowerCase()
+                            ? "bg-orange-500 text-white border-orange-500"
+                            : "bg-white hover:bg-gray-50"
+                        }`}
+                      >
+                        {c}
+                      </button>
+                    ))}
+                </div>
+
+                <label className="flex items-center gap-2 text-sm font-medium bg-white px-3.5 py-1.5 rounded-full border cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={respectPrefs}
+                    onChange={(e) => {
+                      setRespectPrefs(e.target.checked);
+                      setDishPage(1);
+                    }}
+                    className="accent-orange-500"
+                  />
+                  Match my diet &amp; budget
+                </label>
+              </div>
+
+              <div className="flex flex-wrap gap-2 items-center justify-between">
+                <div className="flex gap-2 overflow-x-auto pb-1">
+                  {categories.map((c) => (
+                    <button
+                      key={c}
+                      onClick={() => {
+                        setCategory(c);
+                        setDishPage(1);
+                      }}
+                      className={`whitespace-nowrap px-4 py-1.5 rounded-full border text-sm font-semibold transition ${
+                        category === c
+                          ? "bg-orange-500 text-white border-orange-500"
+                          : "bg-white hover:bg-gray-50"
+                      }`}
+                    >
+                      {c}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex gap-1 bg-white p-1 rounded-full border text-xs font-bold">
+                  {(
+                    [
+                      ["all", "All"],
+                      ["dishes", `Products (${dishTotal})`],
+                      ["restaurants", `Restaurants (${restaurants.length})`],
+                    ] as const
+                  ).map(([mode, label]) => (
+                    <button
+                      key={mode}
+                      onClick={() => setViewMode(mode)}
+                      className={`px-3.5 py-1.5 rounded-full transition ${
+                        viewMode === mode
+                          ? "bg-orange-500 text-white"
+                          : "text-gray-600 hover:bg-gray-100"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
