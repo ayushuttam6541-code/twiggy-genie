@@ -17,6 +17,12 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md) for system diagrams, confirmation ID de
 
 ---
 
+---
+
+Live URL: https://twiggy-genie-delta-two.vercel.app
+
+---
+
 ## Getting a Test Token (Required Contract)
 
 `POST /api/eval/token` creates a fresh isolated user with the requested profile and returns a Bearer token usable across REST APIs and `/mcp`:
